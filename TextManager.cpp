@@ -1,11 +1,11 @@
 #include"TextManager.h"
 
 //#include"include/coolvetica_sdf.h"
-//#include"include/coolvetica_msdf.h"
-#include"include/coolvetica_msdf_8.h"
+#include"include/coolvetica_msdf.h"
+//#include"include/coolvetica_msdf_8.h"
 
 font::font() {
-	imageData fontData = COOLVETICA_MSDF_8;
+	imageData fontData = COOLVETICA_MSDF;
 	fontAtlas = new imageTexture(&fontData, VK_FORMAT_R8G8B8A8_UNORM);
 	fontMat = new Material(std::vector<Texture*>{fontAtlas}, "UIText", &Engine::get()->defaultPass, true);
 }
@@ -36,17 +36,17 @@ void font::getCorners(int character, float& left, float& right, float& top, floa
 void font::getAdvanceWidth(int character, float& width) {
 	switch (character) {
 	case (TAB_CHAR):
-		width = coolvetica_sdfAdvances[0] * 6.0f;
+		width = coolvetica_msdfAdvances[0] * 6.0f;
 		break;
 	case (SPACE_CHAR):
-		width = coolvetica_sdfAdvances[0];
+		width = coolvetica_msdfAdvances[0];
 		break;
 	case (NEWLINE_CHAR):
 		width = 0.0f;
 		break;
 	default:
 		character -= 33;
-		width = coolvetica_sdfAdvances[character];
+		width = coolvetica_msdfAdvances[character];
 		break;
 	}
 }

@@ -1,5 +1,52 @@
 #include"TradPainterWidgets.h"
 
+void PalettePicker::setup(std::vector<std::pair<std::string, std::array<glm::vec3, 4>>> palettes, std::function<void(UIItem*)> function) {
+	if (isSetup) {
+		return;
+	}
+	Arrangement* mainArrangement = new Arrangement(ORIENT_HORIZONTAL, 0.85f, -1.0f, 0.15f, 0.04f, 0.01f, ARRANGE_FILL, SCALE_BY_DIMENSIONS);
+	uint8_t i = 0;
+	
+	for (std::pair<std::string, std::array<glm::vec3, 4>> pair : palettes) {
+		ColourSchemeObject cso{};
+		cso.Primary = pair.second[0];
+		cso.Secondary = pair.second[1];
+		cso.Tertiary = pair.second[2];
+		cso.Background = pair.second[3];
+
+		VkDeviceSize bufferSize = sizeof(ColourSchemeObject);
+
+		VkBuffer colourBuffer = nullptr;
+		VkDeviceMemory colourBufferMemory = nullptr;
+		void* colourBufferMapped = nullptr;
+
+		VKMem::createBuffer(bufferSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, colourBuffer, colourBufferMemory);
+
+		vkMapMemory(Core::getDevice(), colourBufferMemory, 0, bufferSize, 0, &colourBufferMapped);
+
+		memcpy(colourBufferMapped, &cso, sizeof(cso));
+
+		colourBuffers.push_back(colourBuffer);
+		colourMemories.push_back(colourBufferMemory);
+		colourMemoriesMapped.push_back(colourBufferMapped);
+
+		Material* paletteMat = loadList->getPtr(new Material(std::vector<Texture*>{}, std::vector<std::pair<std::vector<VkBuffer>, uint32_t>>{std::pair<std::vector<VkBuffer>, uint32_t>{std::vector<VkBuffer>{colourBuffers[colourBuffers.size() - 1]}, sizeof(ColourSchemeObject)}}, std::string("UIPalette"), & Engine::get()->defaultPass), pair.first+std::string("Mat"));
+
+		Button* paletteButton = new Button(paletteMat, function);
+		paletteButton->setDims(0.0f, 0.0f, 1.0f, 2.0f);
+		paletteButton->Name = pair.first;
+		i++;
+
+		mainArrangement->addItem(getPtr(paletteButton));
+	}
+	mainArrangement->arrangeItems();
+	canvas = getPtr(mainArrangement);
+	
+	addBackground(loadList->getMaterial("UIRoundBox"));
+
+	isSetup = true;
+}
+
 void TextureSettings::setup(std::string texName, std::function<void(UIItem*)> remapFnc, std::function<void(UIItem*)> transitionTypeFnc, std::function<void(UIItem*)> mixNormalsFnc, std::function<void(UIItem*)> fixSeamsFnc, std::function<void(UIItem*)> projectorFunc, std::function<void(UIItem*)> cancelProjectorFnc, std::function<void(UIItem*)> finishProjectorFnc, std::function<void(UIItem*)> bakeAlphaFunc, std::function<void(UIItem*)> alphaOverFunc, std::function<void(float)> updateProjectorAngleFunc, std::function<void(UIItem*)> extractAlphaMap) {
 	if (isSetup) {
 		return;

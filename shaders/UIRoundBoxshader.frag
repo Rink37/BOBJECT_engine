@@ -10,7 +10,7 @@ layout(location = 0) out vec4 outColor;
 
 void main(){
 	float lineThickness = 2.5;
-	float innerRadius = 15; // Inner radius
+	float innerRadius = 8; // Inner radius
 	float scaleFac = 1.0f / (meshSizes.x * winSize.x); // Converts a pixel width to a UV-coordinate area width
 	float innerDistance = innerRadius * scaleFac;
 	float outerDistance = (lineThickness + innerRadius) * scaleFac;

@@ -37,6 +37,10 @@ struct Palette {
 	glm::vec3 secondaryColour;
 	glm::vec3 tertiaryColour;
 	glm::vec3 backgroundColour;
+
+	std::array<glm::vec3, 4> getArray() {
+		return std::array<glm::vec3, 4>{primaryColour, secondaryColour, tertiaryColour, backgroundColour};
+	}
 };
 
 struct Palettes {
@@ -197,7 +201,7 @@ public:
 		keyBinds.addBinding(GLFW_KEY_TAB, setCamPosToProjector, PRESS_EVENT);
 		webcamTexture::get()->webCam->shouldUpdate = false;
 
-		activePalette = &palletObj.coffee;
+		activePalette = &palletObj.inkwash;
 
 		Engine::get()->createRenderPass(renderGP.renderPass, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 		renderImage = Engine::get()->createDrawImage(Engine::get()->swapChainExtent.width, Engine::get()->swapChainExtent.height, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT, renderGP.renderPass);
@@ -270,11 +274,6 @@ private:
 	float azimuthAngle = 0.0f;
 	float lightRadius = 10.0f;
 
-	// colours in sRGB format (for krita users these colours match the sRGB-elle-V2-g10.icc profile)
-	//glm::vec3 primaryColour = glm::vec3(0.42f, 0.06f, 0.11f);
-	//glm::vec3 secondaryColour = glm::vec3(0.82f, 0.55f, 0.36f);
-	//glm::vec3 tertiaryColour = glm::vec3(0.812f, 0.2f, 0.2f);
-	//glm::vec3 backgroundColour = glm::vec3(0.812f, 0.2f, 0.2f);
 	Palette* activePalette = nullptr;
 
 	// World settings
@@ -745,6 +744,35 @@ private:
 		RenderMenu* renderMenu = new RenderMenu(&UIElements);
 		renderMenu->setup(loadObjectFunct, pipelinefunction, polarFunc, azimuthFunc);
 		widgetManager.addWidget("RenderMenu", renderMenu);
+
+		std::vector<std::pair<std::string, std::array<glm::vec3, 4>>> colours{};
+		colours.push_back(std::pair<std::string, std::array<glm::vec3, 4>>{"Coffee", palletObj.coffee.getArray()});
+		colours.push_back(std::pair<std::string, std::array<glm::vec3, 4>>{"Slate", palletObj.slate.getArray()});
+		colours.push_back(std::pair<std::string, std::array<glm::vec3, 4>>{"DeepSpace", palletObj.deepSpace.getArray()});
+		colours.push_back(std::pair<std::string, std::array<glm::vec3, 4>>{"Inkwash", palletObj.inkwash.getArray()});
+
+		PalettePicker* palettePicker = new PalettePicker(&UIElements);
+
+		std::function<void(UIItem*)> pickerFunction = std::bind(&Application::setColourPalette, this, std::placeholders::_1);
+
+		palettePicker->setup(colours, pickerFunction);
+		widgetManager.addWidget("PalettePicker", palettePicker);
+	}
+
+	void setColourPalette(UIItem* owner) {
+		if (owner->Name == "Slate") {
+			activePalette = &palletObj.slate;
+		}
+		else if (owner->Name == "DeepSpace") {
+			activePalette = &palletObj.deepSpace;
+		}
+		else if (owner->Name == "Inkwash") {
+			activePalette = &palletObj.inkwash;
+		}
+		else {
+			activePalette = &palletObj.coffee;
+		}
+		updateColourScheme();
 	}
 
 	void updateColourScheme() {
@@ -753,6 +781,7 @@ private:
 		cso.Primary = activePalette->primaryColour;
 		cso.Secondary = activePalette->secondaryColour;
 		cso.Tertiary = activePalette->tertiaryColour;
+		cso.Background = activePalette->backgroundColour;
 
 		memcpy(engine->colourBufferMapped, &cso, sizeof(cso));
 	}

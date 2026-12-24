@@ -48,6 +48,7 @@
 #include"include/Projector_Background.h"
 #include"include/SAC_BF.h"
 #include"include/SAC_Flat.h"
+#include"include/UIPalette.h"
 
 #include"Bobject_Core.h"
 #include"Bobject_VKMem.h"
@@ -130,6 +131,7 @@ struct ColourSchemeObject {
 	alignas(16) glm::vec3 Primary;
 	alignas(16) glm::vec3 Secondary;
 	alignas(16) glm::vec3 Tertiary;
+	alignas(16) glm::vec3 Background;
 };
 
 struct WindowSizeObject {

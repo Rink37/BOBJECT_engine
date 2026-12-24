@@ -571,8 +571,14 @@ public:
 		image->mesh = new UIMesh;
 		image->mat.push_back(mat);
 
-		image->texWidth = image->mat[0]->textures[0]->texWidth;
-		image->texHeight = image->mat[0]->textures[0]->texHeight;
+		if (image->mat[0]->textures.size() > 0) {
+			image->texWidth = image->mat[0]->textures[0]->texWidth;
+			image->texHeight = image->mat[0]->textures[0]->texHeight;
+		}
+		else {
+			image->texWidth = 32;
+			image->texHeight = 32;
+		}
 
 		this->sqAxisRatio = static_cast<float>(image->texHeight) / static_cast<float>(image->texWidth);
 

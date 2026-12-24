@@ -8,6 +8,19 @@
 #include"ImageProcessor.h"
 #include"Objects.h"
 
+class PalettePicker : public Widget {
+public:
+	PalettePicker(LoadList* assets) {
+		loadList = assets;
+	}
+
+	void setup(std::vector<std::pair<std::string, std::array<glm::vec3, 4>>>, std::function<void(UIItem*)>);
+private:
+	std::vector<VkBuffer> colourBuffers;
+	std::vector<VkDeviceMemory> colourMemories;
+	std::vector<void*> colourMemoriesMapped;
+};
+
 class TextureSettings : public Widget {
 public:
 	TextureSettings(LoadList* assets, LoadList* textureAssets) {

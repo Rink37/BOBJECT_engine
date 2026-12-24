@@ -239,6 +239,7 @@ void Engine::createGraphicsPipelines(GraphicsPass& graphicsPass, int blendMode, 
 	shaderData AC_bfShader = AC_BFSHADER;
 	shaderData SAC_bfShader = SAC_BFSHADER;
 	shaderData uiShader = UISHADER;
+	shaderData uiPaletteShader = UIPALETTESHADER;
 	shaderData wShader = WSHADER;
 	shaderData uvShader = UVSHADER;
 	shaderData uiShaderGray = UIGRAYSHADER;
@@ -269,6 +270,8 @@ void Engine::createGraphicsPipelines(GraphicsPass& graphicsPass, int blendMode, 
 	graphicsPass.shaderDatas.push_back(SAC_bfShader);
 	vertexInputInfoIndices.push_back(0);
 	graphicsPass.shaderDatas.push_back(uiShader);
+	vertexInputInfoIndices.push_back(0);
+	graphicsPass.shaderDatas.push_back(uiPaletteShader);
 	vertexInputInfoIndices.push_back(0);
 	graphicsPass.shaderDatas.push_back(wShader);
 	vertexInputInfoIndices.push_back(0);
