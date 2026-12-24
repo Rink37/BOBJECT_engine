@@ -43,7 +43,7 @@ void loadAndWriteFile(string path, int colCount, int rowCount, int cellWidth, in
     out << ";\n\n";
     out << string("const float ")+nameNoExt+string("Advances[] = {");
     for (int i = 0; i != 94; i++){
-        float advance;
+        float advance{};
         advances.read((char*)(&advance), sizeof(float));
         cout << advance << endl;
         if (i < 93){
@@ -54,7 +54,6 @@ void loadAndWriteFile(string path, int colCount, int rowCount, int cellWidth, in
     }
     out << "};\n\n";
     out << string("unsigned char ")+nameNoExt+string("Bytes[] = { ");
-    //cout << texChannels << endl;
     if (texChannels > 1){
         texChannels = 4;
     }

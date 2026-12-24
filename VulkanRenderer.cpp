@@ -25,6 +25,30 @@
 using namespace cv;
 using namespace std;
 
+struct Palette {
+	Palette(glm::vec3 primary, glm::vec3 secondary, glm::vec3 tertiary, glm::vec3 background) {
+		primaryColour = primary;
+		secondaryColour = secondary;
+		tertiaryColour = tertiary;
+		backgroundColour = background;
+	}
+	// colours in sRGB format (for krita users these colours match the sRGB-elle-V2-g10.icc profile)
+	glm::vec3 primaryColour;
+	glm::vec3 secondaryColour;
+	glm::vec3 tertiaryColour;
+	glm::vec3 backgroundColour;
+};
+
+struct Palettes {
+	Palette classic = Palette(glm::vec3(0.42f, 0.06f, 0.11f), glm::vec3(0.82f, 0.55f, 0.36f), glm::vec3(0.812f, 0.2f, 0.2f), glm::vec3(0.812f, 0.2f, 0.2f));
+	Palette coffee = Palette(glm::vec3(0.06f, 0.02f, 0.02f), glm::vec3(1.0f, 0.75f, 0.46f), glm::vec3(0.59f, 0.03f, 0.09f), glm::vec3(0.25f, 0.13f, 0.09f));
+	Palette slate = Palette(glm::vec3(0.04f, 0.03f, 0.03f), glm::vec3(0.21f, 0.21f, 0.23f), glm::vec3(0.69f, 0.56f, 0.45f), glm::vec3(0.01f, 0.0f, 0.0f));
+	Palette deepSpace = Palette(glm::vec3(0.02f, 0.02f, 0.07f), glm::vec3(0.70f, 0.52f, 1.0f), glm::vec3(0.08f, 0.08f, 0.26f), glm::vec3(0.28f, 0.2f, 0.67f));
+	Palette inkwash = Palette(glm::vec3(0.01f, 0.03f, 0.06f), glm::vec3(0.18f, 0.26f, 0.41f), glm::vec3(0.0f, 0.01f, 0.02f), glm::vec3(0.05f, 0.11f, 0.18f));
+};
+
+Palettes palletObj;
+
 std::vector<KeyManager*> KeyManager::_instances;
 KeyManager keyBinds;
 
@@ -159,25 +183,21 @@ public:
 		glfwSetScrollCallback(engine->window, camera.scrollCallback);
 		webcamTexture::get()->setup();
 		TextureElements.getPtr(webcamTexture::get(), "Webcam View");
-		std::function<void()> colourChange = bind(&Application::colourChangeTest, this);
-		std::function<void()> colourChange2 = bind(&Application::colourChangeTest2, this);
-		std::function<void()> colourChange3 = bind(&Application::colourChangeTest3, this);
 		std::function<void()> FPSTrack = bind(&Application::startFPSTrack, this);
 		std::function<void()> widgetToggle = bind(&Application::toggleWidgets, this);
 		std::function<void()> resetCamPos = bind(&Application::resetCamera, this);
 		std::function<void()> fullResetCamPos = bind(&Application::fullResetCamera, this);
 		std::function<void()> setCamPosToProjector = bind(&Application::setCameraToProjector, this);
 		std::function<void()> swizzle = bind(&Application::updateSwizzle, this);
-		keyBinds.addBinding(GLFW_KEY_1, colourChange2, PRESS_EVENT, std::vector<int>{GLFW_KEY_LEFT_SHIFT});
 		keyBinds.addBinding(GLFW_KEY_C, resetCamPos, PRESS_EVENT, std::vector<int>{GLFW_KEY_LEFT_CONTROL});
 		keyBinds.addBinding(GLFW_KEY_C, fullResetCamPos, PRESS_EVENT, std::vector<int>{GLFW_KEY_LEFT_CONTROL, GLFW_KEY_LEFT_SHIFT});
-		keyBinds.addBinding(GLFW_KEY_1, colourChange, PRESS_EVENT);
-		keyBinds.addBinding(GLFW_KEY_1, colourChange3, RELEASE_EVENT);
 		keyBinds.addBinding(GLFW_KEY_F, FPSTrack, PRESS_EVENT);
 		keyBinds.addBinding(GLFW_KEY_F1, widgetToggle, PRESS_EVENT);
 		keyBinds.addBinding(GLFW_KEY_GRAVE_ACCENT, swizzle, PRESS_EVENT);
 		keyBinds.addBinding(GLFW_KEY_TAB, setCamPosToProjector, PRESS_EVENT);
 		webcamTexture::get()->webCam->shouldUpdate = false;
+
+		activePalette = &palletObj.coffee;
 
 		Engine::get()->createRenderPass(renderGP.renderPass, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 		renderImage = Engine::get()->createDrawImage(Engine::get()->swapChainExtent.width, Engine::get()->swapChainExtent.height, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT, renderGP.renderPass);
@@ -251,10 +271,11 @@ private:
 	float lightRadius = 10.0f;
 
 	// colours in sRGB format (for krita users these colours match the sRGB-elle-V2-g10.icc profile)
-	glm::vec3 primaryColour = glm::vec3(0.42f, 0.06f, 0.11f);
-	glm::vec3 secondaryColour = glm::vec3(0.82f, 0.55f, 0.36f);
-	glm::vec3 tertiaryColour = glm::vec3(0.812f, 0.2f, 0.2f);
-	glm::vec3 backgroundColour = glm::vec3(0.812f, 0.2f, 0.2f);
+	//glm::vec3 primaryColour = glm::vec3(0.42f, 0.06f, 0.11f);
+	//glm::vec3 secondaryColour = glm::vec3(0.82f, 0.55f, 0.36f);
+	//glm::vec3 tertiaryColour = glm::vec3(0.812f, 0.2f, 0.2f);
+	//glm::vec3 backgroundColour = glm::vec3(0.812f, 0.2f, 0.2f);
+	Palette* activePalette = nullptr;
 
 	// World settings
 	glm::vec3 defaultCameraPos = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -431,30 +452,6 @@ private:
 		SeamFixMenu* seamFixer = new SeamFixMenu(&UIElements, &TextureElements);
 		seamFixer->setup(selectedMesh, texName, std::bind(&Application::openTextureSettingsMenu, this, std::placeholders::_1));
 		widgetManager.addWidget("seamFixer", seamFixer);
-	}
-
-	void colourChangeTest() {
-		primaryColour = glm::vec3(0.0f, 0.13f, 0.27f); 
-		secondaryColour = glm::vec3(0.0f, 0.55f, 0.32f);
-		tertiaryColour = glm::vec3(0.0f, 0.39f, 0.31f);
-		backgroundColour = glm::vec3(0.0f, 0.55f, 0.32f);
-		updateColourScheme();
-	}
-
-	void colourChangeTest2() {
-		primaryColour = glm::vec3(0.42f, 0.06f, 0.11f);
-		secondaryColour = glm::vec3(0.82f, 0.55f, 0.36f);
-		tertiaryColour = glm::vec3(0.812f, 0.2f, 0.2f);
-		backgroundColour = glm::vec3(0.812f, 0.2f, 0.2f);
-		updateColourScheme();
-	}
-
-	void colourChangeTest3() {
-		primaryColour = glm::vec3(0.0f, 0.13f, 0.27f);
-		tertiaryColour = glm::vec3(0.0f, 0.55f, 0.32f);
-		secondaryColour = glm::vec3(0.0f, 0.39f, 0.31f);
-		backgroundColour = glm::vec3(0.0f, 0.55f, 0.32f);
-		updateColourScheme();
 	}
 
 	void updateSwizzle() {
@@ -753,9 +750,9 @@ private:
 	void updateColourScheme() {
 
 		ColourSchemeObject cso{};
-		cso.Primary = primaryColour;
-		cso.Secondary = secondaryColour;
-		cso.Tertiary = tertiaryColour;
+		cso.Primary = activePalette->primaryColour;
+		cso.Secondary = activePalette->secondaryColour;
+		cso.Tertiary = activePalette->tertiaryColour;
 
 		memcpy(engine->colourBufferMapped, &cso, sizeof(cso));
 	}
@@ -1168,7 +1165,7 @@ private:
 			ubo.UVdistort[3] = 0;
 		}
 
-		ubo.backgroundColour = backgroundColour;
+		ubo.backgroundColour = activePalette->backgroundColour;
 
 		ubo.lightPosition = lightPos;
 		ubo.viewPosition = camera.pos;
@@ -1187,7 +1184,7 @@ private:
 	void recordCommandBuffer(VkCommandBuffer commandBuffer, GraphicsPass* currentPass, uint32_t imageIndex) {
 		uint32_t currentFrame = engine->currentFrame;
 
-		engine->beginRenderPass(commandBuffer, currentPass, &renderImage, imageIndex, backgroundColour);
+		engine->beginRenderPass(commandBuffer, currentPass, &renderImage, imageIndex, activePalette->backgroundColour);
 
 		if (widgetManager.showWidgets) {
 			if (showWireframe) {

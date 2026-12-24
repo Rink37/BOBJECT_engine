@@ -16,11 +16,9 @@ void main(){
 	vec3 pix = texture(texSampler, fragTexCoord).rgb;
 	
 	float d = median(pix.r, pix.g, pix.b) - 0.5;
+	float width = fwidth(d);
 
-	float w = clamp(d/fwidth(d) + 0.5, 0.0, 1.0); // The anti-aliased alpha value
+	float w = smoothstep(-width * 0.5, width * 0.5, d); // The anti-aliased alpha value
 
-	if (d <= 0.0){
-		discard;
-	}
 	outColor = vec4(primaryColour, w);
 }
