@@ -91,6 +91,8 @@ public:
 		std::function<void(std::string)> delFunc = std::bind(&WidgetManager::deleteWidget, this, std::placeholders::_1);
 		widget->deleteSelf = delFunc;
 		widget->mappedName = widgetName;
+		widget->setErrorFunc(errorFunc);
+
 		widgets.insert({ widgetName, widget });
 		if (prioritySortedWidgets.size() == 0) {
 			prioritySortedWidgets.push_back(widget);
@@ -103,6 +105,10 @@ public:
 			prioritySortedWidgets.insert(prioritySortedWidgets.begin() + index, widget);
 		}
 		updateFlag = true;
+	}
+
+	void setErrorFunc(std::function<void(std::string, std::string)> fnc) {
+		errorFunc = fnc;
 	}
 
 	Widget* getWidget(std::string widgetName) {
@@ -136,6 +142,8 @@ public:
 private:
 	std::map<std::string, Widget*> widgets{};
 	std::vector<Widget*> prioritySortedWidgets{};
+
+	std::function<void(std::string, std::string)> errorFunc = nullptr;
 
 	void deleteWidget(std::string widgetName) { // Cleans and deletes the selected widget. Widgets are responsible for deleting themselves.
 		if (widgets.count(widgetName) == 0) {
@@ -716,6 +724,8 @@ private:
 	}
 	
 	void createCanvas() {
+
+		widgetManager.setErrorFunc(std::bind(&Application::createErrorDialog, this, std::placeholders::_1, std::placeholders::_2));
 
 		std::function<void(UIItem*)> pipelinefunction = std::bind(&Application::setPipelineIndex, this, placeholders::_1);
 		std::function<void(UIItem*)> lightingFunction = std::bind(&Application::toggleLighting, this, placeholders::_1);
