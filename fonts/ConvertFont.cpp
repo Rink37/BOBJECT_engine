@@ -81,5 +81,6 @@ void loadAndWriteFile(string path, int colCount, int rowCount, int cellWidth, in
 int main(int argc, char* argv[]){
     loadAndWriteFile("C:\\Users\\robda\\Documents\\VulkanRenderer\\fonts\\coolvetica_sdf.png", 11, 9, 46, 53);
     loadAndWriteFile("C:\\Users\\robda\\Documents\\VulkanRenderer\\fonts\\coolvetica_msdf.png", 11, 9, 31, 35);
+    loadAndWriteFile("C:\\Users\\robda\\Documents\\VulkanRenderer\\fonts\\coolvetica_msdf_8.png", 11, 9, 17, 19);
     return 0;
 }

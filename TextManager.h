@@ -38,8 +38,8 @@ private:
 	int colCount = 11;
 	int rowCount = 9;
 
-	int cellWidth = 31;
-	int cellHeight = 35;
+	int cellWidth = 17; // It would be better if these were not hard-coded
+	int cellHeight = 19;
 
 	bool cleaned = false;
 };

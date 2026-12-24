@@ -1,10 +1,11 @@
 #include"TextManager.h"
 
-#include"include/coolvetica_sdf.h"
-#include"include/coolvetica_msdf.h"
+//#include"include/coolvetica_sdf.h"
+//#include"include/coolvetica_msdf.h"
+#include"include/coolvetica_msdf_8.h"
 
 font::font() {
-	imageData fontData = COOLVETICA_MSDF;
+	imageData fontData = COOLVETICA_MSDF_8;
 	fontAtlas = new imageTexture(&fontData, VK_FORMAT_R8G8B8A8_UNORM);
 	fontMat = new Material(std::vector<Texture*>{fontAtlas}, "UIText", &Engine::get()->defaultPass, true);
 }

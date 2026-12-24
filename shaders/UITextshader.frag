@@ -15,6 +15,8 @@ float median(float a, float b, float c){
 void main(){
 	vec3 pix = texture(texSampler, fragTexCoord).rgb;
 	
+	// Here the antialiasing should be performed by multiplying d by <quad size> / <sdf character size> * 2.0, but neither of these values are available yet so this is the next best thing
+
 	float d = median(pix.r, pix.g, pix.b) - 0.5;
 	float width = fwidth(d);
 
