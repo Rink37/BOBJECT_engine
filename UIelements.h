@@ -433,7 +433,24 @@ public:
 		return false;
 	};
 
+	bool checkForPosEvent(double mouseX, double mouseY, int eventType) {
+		if (!isEnabled || !modifiable) {
+			return false;
+		}
+		if (isInArea(mouseX, mouseY)) {
+			hovered = true;
+			glfwSetCursor(Core::getWindow(), Core::get()->textEditCursor);
+		}
+		else if (hovered) {
+			hovered = false;
+			glfwSetCursor(Core::getWindow(), Core::get()->cursor);
+		}
+		return false;
+	};
+
 private:
+	bool hovered = false;
+
 	TypeManager* typeManager = nullptr;
 
 	ArrangeType horizontalArrange = ARRANGE_START;
@@ -618,6 +635,24 @@ public:
 		}
 		return found;
 	};
+
+	bool checkForPosEvent(double mouseX, double mouseY, int eventType) {
+		if (!isEnabled) {
+			return false;
+		}
+		if (isInArea(mouseX, mouseY)) {
+			hovered = true;
+			glfwSetCursor(Core::getWindow(), Core::get()->pointerCursor);
+		}
+		else if (hovered) {
+			hovered = false;
+			glfwSetCursor(Core::getWindow(), Core::get()->cursor);
+		}
+		return false;
+	};
+
+private:
+	bool hovered = false;
 };
 
 class Checkbox : public UIItem
@@ -678,6 +713,24 @@ public:
 		};
 		return found;
 	};
+
+	bool checkForPosEvent(double mouseX, double mouseY, int eventType) {
+		if (!isEnabled) {
+			return false;
+		}
+		if (isInArea(mouseX, mouseY)) {
+			hovered = true;
+			glfwSetCursor(Core::getWindow(), Core::get()->pointerCursor);
+		}
+		else if (hovered) {
+			hovered = false;
+			glfwSetCursor(Core::getWindow(), Core::get()->cursor);
+		}
+		return false;
+	};
+
+private:
+	bool hovered = false;
 };
 
 class spacer : public UIItem {
@@ -697,14 +750,6 @@ public:
 	void getImages(std::vector<UIImage*>& images) {};
 
 	void arrangeItems() {};
-
-	bool checkForClickEvent(double, double, int) {
-		return false;
-	};
-
-	bool checkForPosEvent(double, double, int) {
-		return false;
-	};
 
 	void calculateScreenPosition() {};
 
@@ -1841,12 +1886,14 @@ struct Widget {
 
 	UIItem* getPtr(Button* b) {
 		hasClickEvents = true;
+		hasPosEvents = true;
 		buttons.emplace_back(b);
 		return buttons[buttons.size() - 1].get();
 	}
 
 	UIItem* getPtr(Checkbox* c) {
 		hasClickEvents = true;
+		hasPosEvents = true;
 		checkboxes.emplace_back(c);
 		return checkboxes[checkboxes.size() - 1].get();
 	}
@@ -1881,6 +1928,7 @@ struct Widget {
 	UIItem* getPtr(TextBox* textBox) {
 		if (textBox->isModifiable()) {
 			hasClickEvents = true;
+			hasPosEvents = true;
 		}
 		TextBoxes.emplace_back(textBox);
 		return TextBoxes[TextBoxes.size() - 1].get();
@@ -1888,6 +1936,7 @@ struct Widget {
 
 	UIItem* getPtr(DropdownMenu* dropdown) {
 		hasClickEvents = true;
+		hasPosEvents = true;
 		DropdownMenus.emplace_back(dropdown);
 		return DropdownMenus[DropdownMenus.size() - 1].get();
 	}

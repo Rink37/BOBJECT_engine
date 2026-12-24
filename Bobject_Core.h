@@ -110,6 +110,9 @@ public:
 		pickPhysicalDevice();
 		createLogicalDevice();
 		createUniqueQueues();
+		cursor = glfwCreateStandardCursor(GLFW_ARROW_CURSOR);
+		pointerCursor = glfwCreateStandardCursor(GLFW_POINTING_HAND_CURSOR);
+		textEditCursor = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR);
 	}
 
 	void cleanup();
@@ -120,6 +123,10 @@ public:
 
 	SwapChainSupportDetails getSwapChainSupport() const;
 	QueueFamilyIndices indices;
+
+	GLFWcursor* cursor = nullptr;
+	GLFWcursor* pointerCursor = nullptr;
+	GLFWcursor* textEditCursor = nullptr;
 private:
 	static Core* coreinstance;
 	Core() = default;

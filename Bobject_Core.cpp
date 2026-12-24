@@ -446,6 +446,9 @@ void Core::cleanup() {
 	vkDestroySurfaceKHR(instance, surface, nullptr);
 	vkDestroyInstance(instance, nullptr);
 
+	glfwDestroyCursor(cursor);
+	glfwDestroyCursor(pointerCursor);
+
 	glfwDestroyWindow(window);
 
 	glfwTerminate();
